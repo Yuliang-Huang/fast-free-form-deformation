@@ -87,6 +87,8 @@ class FFD(nn.Module):
         points_in_voxels = (points - self.grid_origin) /self.grid_spacing_in_scene_units
         if self.return_jacobian:
             displacement, jacobian = _GetDisplacementAndJacobian.apply(points_in_voxels, grid, self._grid)
+            identity = torch.eye(3).cuda().view(1, 3, 3)
+            jacobian = identity + (jacobian - identity) / self.grid_spacing_in_scene_units.view(1, 1, 3)
             return displacement, jacobian
         else:
             delta = _GetDelta.apply(points_in_voxels, grid, self._grid)
